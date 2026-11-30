@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-export default function HeaderNavbar({ search, onSearchChange }: { search: string; onSearchChange: (value: string) => void }) {
+export default function HeaderNavbar({ search, onSearchChange, pageLabel = "Overview" }: { search: string; onSearchChange: (value: string) => void; pageLabel?: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [unread, setUnread] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -25,7 +25,7 @@ export default function HeaderNavbar({ search, onSearchChange }: { search: strin
   return (
     <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between border-b bg-white/90 px-4 backdrop-blur-md sm:px-7 lg:px-11">
       <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground">
-        <span>Workspace</span><span className="text-border">/</span><strong className="font-semibold text-foreground">Overview</strong>
+        <span>Workspace</span><span className="text-border">/</span><strong className="font-semibold text-foreground">{pageLabel}</strong>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
         <label className="flex h-9 w-9 items-center gap-2 rounded-lg border bg-background px-2 text-muted-foreground sm:w-56 sm:px-2.5">

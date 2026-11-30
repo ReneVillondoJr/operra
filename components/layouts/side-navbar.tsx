@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   BookOpen,
@@ -34,6 +35,12 @@ const tools = [
   { label: "Automations", href: "/#automations", icon: Zap, isNew: true },
 ];
 
+const workspaces = ["Northstar Studio", "Meridian Labs", "Atlas & Co."];
+
+function workspaceSlug(name: string) {
+  return name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
 function NavLink({ label, href, icon: Icon, active = false, count, isNew = false }: {
   label: string;
   href: string;
@@ -59,7 +66,21 @@ function NavLink({ label, href, icon: Icon, active = false, count, isNew = false
 
 export default function SideNavbar() {
   const [workspace, setWorkspace] = useState("Northstar Studio");
-  const workspaces = ["Northstar Studio", "Meridian Labs", "Atlas & Co."];
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const router = useRouter();
+  const routeWorkspaceSlug = pathname.split("/")[2];
+  const currentWorkspace = workspaces.find((name) => workspaceSlug(name) === routeWorkspaceSlug) ?? workspace;
+  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : "";
+
+  function selectWorkspace(name: string) {
+    setWorkspace(name);
+    if (pathname.endsWith("/inbox")) {
+      router.push(`/workspace/${workspaceSlug(name)}/inbox`);
+    }
+  }
 
   return (
     <aside className="fixed inset-y-0 left-0 z-20 flex w-14 flex-col border-r bg-card px-1.5 py-4 sm:w-[68px] sm:px-2 lg:w-[252px] lg:px-4 lg:py-6">
@@ -70,21 +91,24 @@ export default function SideNavbar() {
         <span className="hidden text-xl font-bold tracking-tight text-[#242735] lg:inline">operra<span className="text-primary">.</span></span>
       </Link>
 
-      <Popover>
+      <Popover open={workspaceOpen} onOpenChange={setWorkspaceOpen}>
         <PopoverTrigger render={<Button type="button" variant="outline" className="mt-6 flex h-14 w-full items-center justify-start gap-2.5 rounded-xl p-2 text-left font-normal shadow-none hover:bg-muted lg:mt-7" />}>
-          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-foreground">{workspace.charAt(0)}</span>
-          <span className="hidden min-w-0 flex-1 flex-col gap-0.5 lg:flex"><strong className="truncate text-[11px] font-semibold">{workspace}</strong><small className="text-[10px] text-muted-foreground">Growth plan</small></span>
+          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-sm font-bold text-accent-foreground">{currentWorkspace.charAt(0)}</span>
+          <span className="hidden min-w-0 flex-1 flex-col gap-0.5 lg:flex"><strong className="truncate text-[11px] font-semibold">{currentWorkspace}</strong><small className="text-[10px] text-muted-foreground">Growth plan</small></span>
           <ChevronDown className="ml-auto hidden size-4 text-muted-foreground lg:block" />
         </PopoverTrigger>
         <PopoverContent align="start" className="w-64">
           <p className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Switch workspace</p>
-          {workspaces.map((name) => <Button key={name} type="button" variant="ghost" className="w-full justify-start text-xs" onClick={() => setWorkspace(name)}><span className="grid size-6 place-items-center rounded bg-accent text-[10px] font-bold text-accent-foreground">{name.charAt(0)}</span><span className="flex-1 text-left">{name}</span>{workspace === name && <Check className="size-3.5 text-primary" />}</Button>)}
+          {workspaces.map((name) => <Button key={name} type="button" variant="ghost" className="w-full justify-start text-xs" onClick={() => selectWorkspace(name)}><span className="grid size-6 place-items-center rounded bg-accent text-[10px] font-bold text-accent-foreground">{name.charAt(0)}</span><span className="flex-1 text-left">{name}</span>{currentWorkspace === name && <Check className="size-3.5 text-primary" />}</Button>)}
         </PopoverContent>
       </Popover>
 
       <nav aria-label="Workspace navigation" className="mt-7 flex flex-col gap-1">
         <p className="mb-1 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">WORKSPACE</p>
-        {navigation.map((item) => <NavLink key={item.label} {...item} />)}
+        {navigation.map((item) => {
+          const isInbox = item.label === "Inbox";
+          return <NavLink key={item.label} {...item} href={isInbox ? `/workspace/${workspaceSlug(currentWorkspace)}/inbox` : item.href} active={activePage === item.label} />;
+        })}
         <p className="mb-1 mt-6 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">TOOLS</p>
         {tools.map((item) => <NavLink key={item.label} {...item} />)}
       </nav>
@@ -99,9 +123,33 @@ export default function SideNavbar() {
         <NavLink label="Help center" href="/#help" icon={CircleHelp} />
         <NavLink label="Settings" href="/#settings" icon={Settings2} />
         <div className="mt-3 flex items-center justify-center gap-2.5 border-t pt-3 lg:justify-start lg:px-1">
-          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-violet-100 text-[9px] font-bold text-violet-800">SC</span>
-          <span className="hidden min-w-0 flex-1 flex-col gap-0.5 lg:flex"><strong className="text-[11px] font-semibold">Sarah Chen</strong><small className="text-[10px] text-muted-foreground">Workspace admin</small></span>
-          <Ellipsis className="hidden size-4 text-muted-foreground lg:block" />
+          <Popover open={profileOpen} onOpenChange={setProfileOpen}>
+            <PopoverTrigger render={<Button type="button" variant="ghost" size="icon" aria-label="Sarah Chen profile" className="size-8 shrink-0 rounded-full bg-violet-100 text-[9px] font-bold text-violet-800 hover:bg-violet-200" />}>SC</PopoverTrigger>
+            <PopoverContent align="start" side="top" className="w-64">
+              <div className="flex items-center gap-3 px-1"><span className="grid size-9 place-items-center rounded-full bg-violet-100 text-[10px] font-bold text-violet-800">SC</span><span><strong className="block text-xs">Sarah Chen</strong><small className="text-[10px] text-muted-foreground">Workspace admin</small></span></div>
+              <div className="my-1 border-t" />
+              <p className="px-1 py-1 text-[10px] text-muted-foreground">You’re signed in as the workspace admin.</p>
+            </PopoverContent>
+          </Popover>
+          <Button type="button" variant="ghost" onClick={() => setProfileOpen(true)} aria-label="Open Sarah Chen profile" className="hidden min-w-0 flex-1 flex-col items-start gap-0.5 px-0 text-left hover:bg-transparent lg:flex">
+            <strong className="text-[11px] font-semibold">Sarah Chen</strong><small className="text-[10px] text-muted-foreground">Workspace admin</small>
+          </Button>
+          <Popover open={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
+            <PopoverTrigger render={<Button type="button" variant="ghost" size="icon-sm" aria-label="More account actions" className="hidden text-muted-foreground lg:inline-flex" />}>
+              <Ellipsis className="size-4" />
+            </PopoverTrigger>
+            <PopoverContent align="end" side="top" className="w-52">
+              <p className="px-1 text-[10px] font-semibold text-slate-700">Account</p>
+              <Button type="button" variant="ghost" className="w-full justify-start text-xs" onClick={() => {
+                setAccountMenuOpen(false);
+                setProfileOpen(true);
+              }}>View profile</Button>
+              <Button type="button" variant="ghost" className="w-full justify-start text-xs" onClick={() => {
+                setAccountMenuOpen(false);
+                setWorkspaceOpen(true);
+              }}>Switch workspace</Button>
+            </PopoverContent>
+          </Popover>
         </div>
       </div>
     </aside>
