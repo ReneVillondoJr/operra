@@ -73,7 +73,7 @@ export default function SideNavbar() {
   const router = useRouter();
   const routeWorkspaceSlug = pathname.split("/")[2];
   const currentWorkspace = workspaces.find((name) => workspaceSlug(name) === routeWorkspaceSlug) ?? workspace;
-  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : "";
+  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : pathname === "/settings" ? "Settings" : "";
 
   function selectWorkspace(name: string) {
     setWorkspace(name);
@@ -121,7 +121,7 @@ export default function SideNavbar() {
           <p className="mt-2.5 text-[10px] font-semibold text-primary">Growth plan active</p>
         </div>
         <NavLink label="Help center" href="/#help" icon={CircleHelp} />
-        <NavLink label="Settings" href="/#settings" icon={Settings2} />
+        <NavLink label="Settings" href="/settings" icon={Settings2} active={activePage === "Settings"} />
         <div className="mt-3 flex items-center justify-center gap-2.5 border-t pt-3 lg:justify-start lg:px-1">
           <Popover open={profileOpen} onOpenChange={setProfileOpen}>
             <PopoverTrigger render={<Button type="button" variant="ghost" size="icon" aria-label="Sarah Chen profile" className="size-8 shrink-0 rounded-full bg-violet-100 text-[9px] font-bold text-violet-800 hover:bg-violet-200" />}>SC</PopoverTrigger>
