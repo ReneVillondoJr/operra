@@ -15,6 +15,7 @@ import {
   Inbox,
   Settings2,
   Sparkles,
+  UserRound,
   UsersRound,
   Zap,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 const navigation = [
   { label: "Overview", href: "/", icon: ChartNoAxesCombined, active: true },
   { label: "Inbox", href: "/#inbox", icon: Inbox, count: "12" },
+  { label: "Members", href: "/#members", icon: UserRound },
   { label: "Customers", href: "/#customers", icon: UsersRound },
   { label: "Projects", href: "/#projects", icon: BriefcaseBusiness },
 ];
@@ -73,12 +75,14 @@ export default function SideNavbar() {
   const router = useRouter();
   const routeWorkspaceSlug = pathname.split("/")[2];
   const currentWorkspace = workspaces.find((name) => workspaceSlug(name) === routeWorkspaceSlug) ?? workspace;
-  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : pathname === "/settings" ? "Settings" : "";
+  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : pathname.endsWith("/members") ? "Members" : pathname === "/settings" ? "Settings" : "";
 
   function selectWorkspace(name: string) {
     setWorkspace(name);
     if (pathname.endsWith("/inbox")) {
       router.push(`/workspace/${workspaceSlug(name)}/inbox`);
+    } else if (pathname.endsWith("/members")) {
+      router.push(`/workspace/${workspaceSlug(name)}/members`);
     }
   }
 
@@ -107,7 +111,13 @@ export default function SideNavbar() {
         <p className="mb-1 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">WORKSPACE</p>
         {navigation.map((item) => {
           const isInbox = item.label === "Inbox";
-          return <NavLink key={item.label} {...item} href={isInbox ? `/workspace/${workspaceSlug(currentWorkspace)}/inbox` : item.href} active={activePage === item.label} />;
+          const isMembers = item.label === "Members";
+          const href = isInbox
+            ? `/workspace/${workspaceSlug(currentWorkspace)}/inbox`
+            : isMembers
+              ? `/workspace/${workspaceSlug(currentWorkspace)}/members`
+              : item.href;
+          return <NavLink key={item.label} {...item} href={href} active={activePage === item.label} />;
         })}
         <p className="mb-1 mt-6 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">TOOLS</p>
         {tools.map((item) => <NavLink key={item.label} {...item} />)}
