@@ -75,7 +75,7 @@ export default function SideNavbar() {
   const router = useRouter();
   const routeWorkspaceSlug = pathname.split("/")[2];
   const currentWorkspace = workspaces.find((name) => workspaceSlug(name) === routeWorkspaceSlug) ?? workspace;
-  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : pathname.endsWith("/members") ? "Members" : pathname === "/settings" ? "Settings" : "";
+  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : pathname.endsWith("/members") ? "Members" : pathname.endsWith("/customers") ? "Customers" : pathname.endsWith("/projects") ? "Projects" : pathname === "/settings" ? "Settings" : "";
 
   function selectWorkspace(name: string) {
     setWorkspace(name);
@@ -83,6 +83,10 @@ export default function SideNavbar() {
       router.push(`/workspace/${workspaceSlug(name)}/inbox`);
     } else if (pathname.endsWith("/members")) {
       router.push(`/workspace/${workspaceSlug(name)}/members`);
+    } else if (pathname.endsWith("/customers")) {
+      router.push(`/workspace/${workspaceSlug(name)}/customers`);
+    } else if (pathname.endsWith("/projects")) {
+      router.push(`/workspace/${workspaceSlug(name)}/projects`);
     }
   }
 
@@ -112,11 +116,17 @@ export default function SideNavbar() {
         {navigation.map((item) => {
           const isInbox = item.label === "Inbox";
           const isMembers = item.label === "Members";
+          const isCustomers = item.label === "Customers";
+          const isProjects = item.label === "Projects";
           const href = isInbox
             ? `/workspace/${workspaceSlug(currentWorkspace)}/inbox`
             : isMembers
               ? `/workspace/${workspaceSlug(currentWorkspace)}/members`
-              : item.href;
+              : isCustomers
+                ? `/workspace/${workspaceSlug(currentWorkspace)}/customers`
+                : isProjects
+                  ? `/workspace/${workspaceSlug(currentWorkspace)}/projects`
+                  : item.href;
           return <NavLink key={item.label} {...item} href={href} active={activePage === item.label} />;
         })}
         <p className="mb-1 mt-6 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">TOOLS</p>
