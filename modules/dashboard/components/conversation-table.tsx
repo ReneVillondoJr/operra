@@ -27,7 +27,7 @@ export default function ConversationTable({ tickets, filter, onFilterChange, onT
     <Card className="app-card min-w-0 gap-0 py-0" id="inbox">
       <div className="app-panel-heading">
         <div><div className="flex items-center gap-2"><h2 className="text-xs font-semibold text-slate-800">Recent conversations</h2><Badge variant="secondary" className="h-5 rounded-md bg-violet-50 text-[9px] text-violet-700">{tickets.length} shown</Badge></div><p className="mt-1 text-[10px] text-muted-foreground">Stay on top of what your customers need.</p></div>
-        <Link href="/#inbox" className="app-inline-link shrink-0">View all <ArrowRight className="size-3.5" /></Link>
+        <Link href="/workspace/northstar-studio/inbox" className="app-inline-link shrink-0">View all <ArrowRight className="size-3.5" /></Link>
       </div>
       <div className="app-toolbar">
         <div className="flex h-full items-center gap-1">
@@ -48,7 +48,7 @@ export default function ConversationTable({ tickets, filter, onFilterChange, onT
           {tickets.length === 0 && <TableRow><TableCell colSpan={5} className="h-24 text-center text-xs text-muted-foreground">No conversations match. Try another tab or search.</TableCell></TableRow>}
         </TableBody>
       </Table>
-      <Link href="/#inbox" className="app-inline-link justify-center border-t py-3 sm:hidden">View all conversations <ArrowRight className="size-3.5" /></Link>
+      <Link href="/workspace/northstar-studio/inbox" className="app-inline-link justify-center border-t py-3 sm:hidden">View all conversations <ArrowRight className="size-3.5" /></Link>
     </Card>
   );
 }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
-export default function HeaderNavbar({ search, onSearchChange, pageLabel = "Overview", searchPlaceholder = "Search conversations..." }: { search: string; onSearchChange: (value: string) => void; pageLabel?: string; searchPlaceholder?: string }) {
+export default function HeaderNavbar({ search = "", onSearchChange = () => {}, pageLabel = "Overview", sectionLabel = "Workspace", searchPlaceholder = "Search conversations...", showSearch = true }: { search?: string; onSearchChange?: (value: string) => void; pageLabel?: string; sectionLabel?: string; searchPlaceholder?: string; showSearch?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [unread, setUnread] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -25,14 +25,14 @@ export default function HeaderNavbar({ search, onSearchChange, pageLabel = "Over
   return (
     <header className="sticky top-0 z-10 flex h-[68px] items-center justify-between border-b bg-white/90 px-4 backdrop-blur-md sm:px-7 lg:px-11">
       <div className="flex items-center gap-2.5 text-[11px] text-muted-foreground">
-        <span>Workspace</span><span className="text-border">/</span><strong className="font-semibold text-foreground">{pageLabel}</strong>
+        <span>{sectionLabel}</span><span className="text-border">/</span><strong className="font-semibold text-foreground">{pageLabel}</strong>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
-        <label className="flex h-9 w-9 items-center gap-2 rounded-lg border bg-background px-2 text-muted-foreground sm:w-56 sm:px-2.5">
+        {showSearch && <label className="flex h-9 w-9 items-center gap-2 rounded-lg border bg-background px-2 text-muted-foreground sm:w-56 sm:px-2.5">
           <Search className="size-4 shrink-0" />
           <Input ref={inputRef} value={search} onChange={(event) => onSearchChange(event.target.value)} placeholder={searchPlaceholder} aria-label={searchPlaceholder.replace(/\.\.\.$/, "")} className="hidden h-auto border-0 bg-transparent p-0 text-xs shadow-none focus-visible:ring-0 sm:block" />
           <kbd className="ml-auto hidden items-center gap-0.5 rounded border bg-muted px-1.5 py-0.5 text-[9px] sm:flex"><Command className="size-2.5" />K</kbd>
-        </label>
+        </label>}
         <Popover>
           <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Notifications" className="relative text-muted-foreground" />}>
             <Bell className="size-4" />{unread && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full border border-white bg-rose-400" />}

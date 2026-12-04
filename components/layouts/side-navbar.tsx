@@ -5,19 +5,26 @@ import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import {
   BookOpen,
+  Bell,
   BriefcaseBusiness,
+  Building2,
+  Bot,
   ChartNoAxesCombined,
   ChevronDown,
   Check,
-  CircleHelp,
+  CreditCard,
   Ellipsis,
   FileText,
+  Files,
   Inbox,
+  PlugZap,
+  ReceiptText,
+  ScrollText,
   Settings2,
   Sparkles,
+  Workflow,
   UserRound,
   UsersRound,
-  Zap,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,16 +32,29 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 
 const navigation = [
   { label: "Overview", href: "/", icon: ChartNoAxesCombined, active: true },
-  { label: "Inbox", href: "/#inbox", icon: Inbox, count: "12" },
-  { label: "Members", href: "/#members", icon: UserRound },
-  { label: "Customers", href: "/#customers", icon: UsersRound },
-  { label: "Projects", href: "/#projects", icon: BriefcaseBusiness },
+  { label: "Inbox", href: "inbox", icon: Inbox, count: "12" },
+  { label: "Tickets", href: "tickets", icon: ScrollText },
+  { label: "Customers", href: "customers", icon: UsersRound },
+  { label: "Members", href: "members", icon: UserRound },
+  { label: "Projects", href: "projects", icon: BriefcaseBusiness },
 ];
 
 const tools = [
-  { label: "Knowledge base", href: "/#knowledge", icon: BookOpen },
-  { label: "Reports", href: "/#reports", icon: FileText },
-  { label: "Automations", href: "/#automations", icon: Zap, isNew: true },
+  { label: "Knowledge base", href: "knowledge-base", icon: BookOpen },
+  { label: "AI assistant", href: "ai-assistant", icon: Bot },
+  { label: "Automations", href: "automations", icon: Workflow, isNew: true },
+  { label: "Reports", href: "reports", icon: FileText },
+  { label: "Files", href: "files", icon: Files },
+  { label: "Integrations", href: "integrations", icon: PlugZap },
+];
+
+const administration = [
+  { label: "Organizations", href: "/organizations", icon: Building2 },
+  { label: "Platform", href: "/platform", icon: Building2 },
+  { label: "Billing", href: "/billing", icon: CreditCard },
+  { label: "Subscriptions", href: "/subscriptions", icon: ReceiptText },
+  { label: "Audit logs", href: "/audit-logs", icon: ScrollText },
+  { label: "Notifications", href: "/notifications", icon: Bell },
 ];
 
 const workspaces = ["Northstar Studio", "Meridian Labs", "Atlas & Co."];
@@ -75,18 +95,17 @@ export default function SideNavbar() {
   const router = useRouter();
   const routeWorkspaceSlug = pathname.split("/")[2];
   const currentWorkspace = workspaces.find((name) => workspaceSlug(name) === routeWorkspaceSlug) ?? workspace;
-  const activePage = pathname === "/" ? "Overview" : pathname.endsWith("/inbox") ? "Inbox" : pathname.endsWith("/members") ? "Members" : pathname.endsWith("/customers") ? "Customers" : pathname.endsWith("/projects") ? "Projects" : pathname === "/settings" ? "Settings" : "";
+  const activePage = pathname === "/"
+    ? "Overview"
+    : [...navigation, ...tools].find((item) => item.href !== "/" && pathname.endsWith(`/${item.href}`))?.label
+      ?? administration.find((item) => pathname === item.href)?.label
+      ?? (pathname === "/settings" ? "Settings" : "");
 
   function selectWorkspace(name: string) {
     setWorkspace(name);
-    if (pathname.endsWith("/inbox")) {
-      router.push(`/workspace/${workspaceSlug(name)}/inbox`);
-    } else if (pathname.endsWith("/members")) {
-      router.push(`/workspace/${workspaceSlug(name)}/members`);
-    } else if (pathname.endsWith("/customers")) {
-      router.push(`/workspace/${workspaceSlug(name)}/customers`);
-    } else if (pathname.endsWith("/projects")) {
-      router.push(`/workspace/${workspaceSlug(name)}/projects`);
+    if (pathname.startsWith("/workspace/")) {
+      const currentSection = pathname.split("/").at(-1);
+      if (currentSection) router.push(`/workspace/${workspaceSlug(name)}/${currentSection}`);
     }
   }
 
@@ -111,36 +130,27 @@ export default function SideNavbar() {
         </PopoverContent>
       </Popover>
 
-      <nav aria-label="Workspace navigation" className="mt-7 flex flex-col gap-1">
+      <nav aria-label="Workspace navigation" className="mt-7 min-h-0 flex-1 overflow-y-auto flex flex-col gap-1">
         <p className="mb-1 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">WORKSPACE</p>
         {navigation.map((item) => {
-          const isInbox = item.label === "Inbox";
-          const isMembers = item.label === "Members";
-          const isCustomers = item.label === "Customers";
-          const isProjects = item.label === "Projects";
-          const href = isInbox
-            ? `/workspace/${workspaceSlug(currentWorkspace)}/inbox`
-            : isMembers
-              ? `/workspace/${workspaceSlug(currentWorkspace)}/members`
-              : isCustomers
-                ? `/workspace/${workspaceSlug(currentWorkspace)}/customers`
-                : isProjects
-                  ? `/workspace/${workspaceSlug(currentWorkspace)}/projects`
-                  : item.href;
+          const href = item.href === "/"
+            ? item.href
+            : `/workspace/${workspaceSlug(currentWorkspace)}/${item.href}`;
           return <NavLink key={item.label} {...item} href={href} active={activePage === item.label} />;
         })}
         <p className="mb-1 mt-6 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">TOOLS</p>
-        {tools.map((item) => <NavLink key={item.label} {...item} />)}
+        {tools.map((item) => <NavLink key={item.label} {...item} href={`/workspace/${workspaceSlug(currentWorkspace)}/${item.href}`} active={activePage === item.label} />)}
+        <p className="mb-1 mt-6 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">ADMINISTRATION</p>
+        {administration.map((item) => <NavLink key={item.label} {...item} active={activePage === item.label} />)}
       </nav>
 
-      <div className="mt-auto">
+      <div className="mt-4 shrink-0">
         <div className="mb-3 hidden rounded-xl border border-violet-100 bg-gradient-to-br from-violet-50 to-white p-3 lg:block">
           <span className="grid size-7 place-items-center rounded-lg bg-violet-100 text-violet-600"><Sparkles className="size-4" /></span>
           <p className="mb-1 mt-2.5 text-[11px] font-semibold">Make more room to grow</p>
           <p className="text-[10px] leading-relaxed text-muted-foreground">Unlock advanced insights and unlimited automations.</p>
           <p className="mt-2.5 text-[10px] font-semibold text-primary">Growth plan active</p>
         </div>
-        <NavLink label="Help center" href="/#help" icon={CircleHelp} />
         <NavLink label="Settings" href="/settings" icon={Settings2} active={activePage === "Settings"} />
         <div className="mt-3 flex items-center justify-center gap-2.5 border-t pt-3 lg:justify-start lg:px-1">
           <Popover open={profileOpen} onOpenChange={setProfileOpen}>
