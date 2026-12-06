@@ -1,0 +1,48 @@
+import type { Subscription } from "../schema";
+
+export const initialSubscriptions: Subscription[] = [
+  {
+    id: "sub-northstar-growth",
+    organizationName: "Northstar Studio",
+    organizationSlug: "northstar-studio",
+    plan: "Growth",
+    status: "Active",
+    billingCycle: "Monthly",
+    amount: 890,
+    seats: 18,
+    renewalDate: "2026-12-21",
+  },
+  {
+    id: "sub-meridian-scale",
+    organizationName: "Meridian Labs",
+    organizationSlug: "meridian-labs",
+    plan: "Scale",
+    status: "Active",
+    billingCycle: "Annual",
+    amount: 7680,
+    seats: 32,
+    renewalDate: "2027-03-08",
+  },
+  {
+    id: "sub-atlas-starter",
+    organizationName: "Atlas & Co.",
+    organizationSlug: "atlas-and-co",
+    plan: "Starter",
+    status: "Trial",
+    billingCycle: "Monthly",
+    amount: 0,
+    seats: 6,
+    renewalDate: "2026-12-14",
+  },
+  {
+    id: "sub-juniper-growth",
+    organizationName: "Juniper Health",
+    organizationSlug: "juniper-health",
+    plan: "Growth",
+    status: "Past due",
+    billingCycle: "Monthly",
+    amount: 890,
+    seats: 14,
+    renewalDate: "2026-12-02",
+  },
+];
