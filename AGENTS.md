@@ -11,3 +11,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## Component organization
 
 - Keep UI components split into focused files. Do not combine unrelated page sections into one component; use small, focused components so each part is easy to update.
+
+## Module organization
+
+- Keep module types in a dedicated `schema.ts` or `types/` file, separate from UI and behavior.
+- Keep hooks, data, and service logic in their own `hooks/`, `data/`, and `services/` files rather than combining them in page components.
+- Split page sections into focused files under `components/`.
+- Use the module's `index.tsx` as the final page composition and entry point.

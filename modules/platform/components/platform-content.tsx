@@ -55,7 +55,7 @@ export default function PlatformContent() {
 
   return <>
     <HeaderNavbar search={query} onSearchChange={setQuery} />
-    <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
+    <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
       <PlatformHeader onCreateWorkspace={addWorkspace} />
       <PlatformMetrics workspaces={workspaces} />
       <WorkspaceTable
@@ -69,7 +69,7 @@ export default function PlatformContent() {
         onOpenWorkspace={(slug) => router.push(`/workspace/${slug}/inbox`)}
       />
       <footer className="flex justify-between px-0.5 py-5 text-[9px] text-muted-foreground"><span>Platform operations</span><span>Operra <span className="px-1 text-border">·</span> Admin</span></footer>
-    </main>
+    </div>
     {notice && <div role="status" className="fixed bottom-5 right-5 z-50 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800 shadow-lg">{notice}</div>}
   </>;
 }

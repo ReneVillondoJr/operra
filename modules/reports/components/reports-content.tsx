@@ -16,7 +16,7 @@ export default function ReportsContent() {
         pageLabel="Reports"
         searchPlaceholder="Search reports..."
       />
-      <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
+      <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
         <section className="mb-6">
           <p className="mb-2 text-[9px] font-semibold tracking-[.12em] text-muted-foreground">WORKSPACE INSIGHTS</p>
           <h1 className="text-xl font-semibold tracking-tight text-slate-800 sm:text-2xl">Reports</h1>
@@ -32,7 +32,7 @@ export default function ReportsContent() {
           onFilterChange={setFilter}
           onRefresh={refreshReport}
         />
-      </main>
+      </div>
     </>
   );
 }

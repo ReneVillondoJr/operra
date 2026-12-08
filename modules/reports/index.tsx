@@ -1,1 +1,5 @@
-export { default } from "./components/reports-content";
+import ReportsContent from "./components/reports-content";
+
+export default function ReportsModule() {
+  return <ReportsContent />;
+}

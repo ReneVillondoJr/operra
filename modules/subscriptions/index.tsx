@@ -43,7 +43,7 @@ export default function SubscriptionsModule() {
         pageLabel="Subscriptions"
         searchPlaceholder="Search subscriptions..."
       />
-      <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
+      <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
         <section className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="mb-2 text-[9px] font-semibold tracking-[.12em] text-muted-foreground">
@@ -63,7 +63,7 @@ export default function SubscriptionsModule() {
         </section>
 
         <SubscriptionList subscriptions={visibleSubscriptions} search={search} />
-      </main>
+      </div>
 
       <CreateSubscriptionDialog
         open={isCreateOpen}

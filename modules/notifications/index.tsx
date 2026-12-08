@@ -19,14 +19,14 @@ export default function NotificationsModule() {
   } = useNotifications();
 
   return (
-    <>
+    <div>
       <HeaderNavbar
         search={search}
         onSearchChange={setSearch}
         pageLabel="Notifications"
         searchPlaceholder="Search notifications..."
       />
-      <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
+      <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
         <section className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="mb-2 text-[9px] font-semibold tracking-[.12em] text-muted-foreground">
@@ -46,7 +46,7 @@ export default function NotificationsModule() {
         </section>
 
         <NotificationList notifications={visibleNotifications} search={search} />
-      </main>
+      </div>
 
       <CreateNotificationDialog
         open={isCreateOpen}
@@ -61,6 +61,6 @@ export default function NotificationsModule() {
           {notice}
         </div>
       )}
-    </>
+    </div>
   );
 }

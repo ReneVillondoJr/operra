@@ -46,10 +46,10 @@ export default function ModulePageContent({ moduleSlug, organizationSlug }: {
 
   return <>
     <HeaderNavbar pageLabel={definition.title} sectionLabel={definition.area === "admin" ? "Administration" : "Workspace"} showSearch={false} />
-    <main className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
+    <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
       <ModuleHeader title={definition.title} eyebrow={definition.eyebrow} description={definition.description} backHref={backHref} backLabel={definition.area === "admin" ? "Back to platform overview" : "Back to inbox"} />
       <ModuleStatusCard title={definition.title} />
       <ModuleJourney items={relatedItems} />
-    </main>
+    </div>
   </>;
 }
