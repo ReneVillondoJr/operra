@@ -29,10 +29,12 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useNotificationState } from "@/modules/notifications/components/notification-state-provider";
+import { useInboxUnreadState } from "@/modules/inbox/components/inbox-unread-provider";
 
 const navigation = [
   { label: "Overview", href: "/", icon: ChartNoAxesCombined, active: true },
-  { label: "Inbox", href: "inbox", icon: Inbox, count: "12" },
+  { label: "Inbox", href: "inbox", icon: Inbox },
   { label: "Tickets", href: "tickets", icon: ScrollText },
   { label: "Customers", href: "customers", icon: UsersRound },
   { label: "Members", href: "members", icon: UserRound },
@@ -63,26 +65,35 @@ function workspaceSlug(name: string) {
   return name.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-function NavLink({ label, href, icon: Icon, active = false, count, isNew = false }: {
+function NavLink({ label, href, icon: Icon, active = false, count, countHref, unreadCount, isNew = false }: {
   label: string;
   href: string;
   icon: typeof Inbox;
   active?: boolean;
   count?: string;
+  countHref?: string;
+  unreadCount?: number;
   isNew?: boolean;
 }) {
   return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={`group flex h-10 items-center gap-3 rounded-lg px-2.5 text-xs font-medium transition-colors max-lg:justify-center max-lg:px-0 ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
-      title={label}
-    >
-      <Icon className={`size-[17px] shrink-0 ${active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} />
-      <span className="max-lg:hidden">{label}</span>
-      {count && <Badge className="ml-auto h-5 rounded-md bg-[#e5e0ff] px-1.5 text-[10px] text-[#5e4dcc] max-lg:hidden">{count}</Badge>}
+    <div className={`group flex h-10 items-center gap-2 rounded-lg px-1.5 text-xs font-medium transition-colors ${active ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+      <Link
+        href={href}
+        aria-current={active ? "page" : undefined}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 text-xs font-medium max-lg:justify-center max-lg:px-0"
+        title={label}
+      >
+        <span className="relative shrink-0">
+          <Icon className={`size-[17px] ${active ? "text-primary" : "text-muted-foreground group-hover:text-foreground"}`} />
+          {!!unreadCount && <span aria-hidden="true" className="absolute -right-1 -top-0.5 size-1.5 rounded-full bg-rose-500 lg:hidden" />}
+        </span>
+        <span className="max-lg:hidden">{label}</span>
+      </Link>
+      {count && countHref && <Link href={countHref} aria-label={`Show ${count} unread conversations`} title="Show unread conversations" className="ml-auto grid h-5 min-w-5 place-items-center rounded-md bg-[#e5e0ff] px-1.5 text-[10px] text-[#5e4dcc] transition-colors hover:bg-[#dcd5ff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 max-lg:hidden">{count}</Link>}
+      {count && !countHref && <Badge className="ml-auto h-5 rounded-md bg-[#e5e0ff] px-1.5 text-[10px] text-[#5e4dcc] max-lg:hidden">{count}</Badge>}
+      {!!unreadCount && <Badge aria-label={`${unreadCount} unread notification${unreadCount === 1 ? "" : "s"}`} className="ml-auto h-5 min-w-5 rounded-md bg-rose-100 px-1.5 text-[10px] text-rose-700 max-lg:hidden">{unreadCount}</Badge>}
       {isNew && <span className="ml-auto size-1.5 rounded-full bg-violet-400 max-lg:hidden" />}
-    </Link>
+    </div>
   );
 }
 
@@ -93,11 +104,16 @@ export default function SideNavbar() {
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
+  const { unreadCount: unreadNotificationCount } = useNotificationState();
+  const { unreadCount: unreadConversationCount } = useInboxUnreadState();
   const routeWorkspaceSlug = pathname.split("/")[2];
   const currentWorkspace = workspaces.find((name) => workspaceSlug(name) === routeWorkspaceSlug) ?? workspace;
   const activePage = pathname === "/"
     ? "Overview"
-    : [...navigation, ...tools].find((item) => item.href !== "/" && pathname.endsWith(`/${item.href}`))?.label
+    : [...navigation, ...tools].find((item) => item.href !== "/" && (
+      pathname.endsWith(`/${item.href}`) ||
+      (item.label === "Inbox" && pathname.endsWith("/inbox/unread"))
+    ))?.label
       ?? administration.find((item) => pathname === item.href)?.label
       ?? (pathname === "/settings" ? "Settings" : "");
 
@@ -136,12 +152,19 @@ export default function SideNavbar() {
           const href = item.href === "/"
             ? item.href
             : `/workspace/${workspaceSlug(currentWorkspace)}/${item.href}`;
-          return <NavLink key={item.label} {...item} href={href} active={activePage === item.label} />;
+          return <NavLink
+            key={item.label}
+            {...item}
+            href={href}
+            count={item.label === "Inbox" && unreadConversationCount > 0 ? String(unreadConversationCount) : undefined}
+            countHref={item.label === "Inbox" && unreadConversationCount > 0 ? `${href}/unread` : undefined}
+            active={activePage === item.label}
+          />;
         })}
         <p className="mb-1 mt-6 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">TOOLS</p>
         {tools.map((item) => <NavLink key={item.label} {...item} href={`/workspace/${workspaceSlug(currentWorkspace)}/${item.href}`} active={activePage === item.label} />)}
         <p className="mb-1 mt-6 hidden px-2.5 text-[9px] font-bold tracking-[.12em] text-muted-foreground/80 lg:block">ADMINISTRATION</p>
-        {administration.map((item) => <NavLink key={item.label} {...item} active={activePage === item.label} />)}
+        {administration.map((item) => <NavLink key={item.label} {...item} unreadCount={item.label === "Notifications" ? unreadNotificationCount ?? undefined : undefined} active={activePage === item.label} />)}
       </nav>
 
       <div className="mt-4 shrink-0">

@@ -9,10 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { initialConversations } from "../data/conversations";
+import { useInboxUnreadState } from "./inbox-unread-provider";
 import type { InboxConversation, InboxFilter, InboxMessage } from "../schema";
 
 const filters: { value: InboxFilter; label: string }[] = [
   { value: "all", label: "All" },
+  { value: "unread", label: "Unread" },
   { value: "mine", label: "Mine" },
   { value: "unassigned", label: "Unassigned" },
   { value: "urgent", label: "Urgent" },
@@ -29,14 +31,16 @@ function Avatar({ conversation, size = "size-9" }: { conversation: Pick<InboxCon
   return <span className={`grid ${size} shrink-0 place-items-center rounded-full text-[10px] font-bold ${avatarColors[conversation.color]}`}>{conversation.initials}</span>;
 }
 
-function ConversationList({ conversations, selectedId, filter, onFilterChange, onSelect }: {
+function ConversationList({ conversations, allConversations, selectedId, filter, onFilterChange, onSelect }: {
   conversations: InboxConversation[];
+  allConversations: InboxConversation[];
   selectedId: string;
   filter: InboxFilter;
   onFilterChange: (filter: InboxFilter) => void;
   onSelect: (id: string) => void;
 }) {
-  const countFor = (value: InboxFilter) => conversations.filter((conversation) => {
+  const countFor = (value: InboxFilter) => allConversations.filter((conversation) => {
+    if (value === "unread") return conversation.unread;
     if (value === "mine") return conversation.assignee === "Sarah Chen";
     if (value === "unassigned") return !conversation.assignee;
     if (value === "urgent") return conversation.priority === "Urgent";
@@ -142,9 +146,13 @@ function ConversationDetail({ conversation, onToggleAssignment, onToggleResolved
   );
 }
 
-export default function InboxContent() {
-  const [conversations, setConversations] = useState(initialConversations);
-  const [filter, setFilter] = useState<InboxFilter>("all");
+export default function InboxContent({ initialFilter = "all" }: { initialFilter?: InboxFilter }) {
+  const { unreadIds, markRead } = useInboxUnreadState();
+  const [conversations, setConversations] = useState(() => initialConversations.map((conversation) => ({
+    ...conversation,
+    unread: unreadIds.has(conversation.id),
+  })));
+  const [filter, setFilter] = useState<InboxFilter>(initialFilter);
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState(initialConversations[0]?.id ?? "");
   const [notice, setNotice] = useState("");
@@ -153,6 +161,7 @@ export default function InboxContent() {
     const query = search.trim().toLowerCase();
     return conversations.filter((conversation) => {
       const matchesFilter = filter === "all" ||
+        (filter === "unread" && conversation.unread) ||
         (filter === "mine" && conversation.assignee === "Sarah Chen") ||
         (filter === "unassigned" && !conversation.assignee) ||
         (filter === "urgent" && conversation.priority === "Urgent");
@@ -177,6 +186,7 @@ export default function InboxContent() {
       time: "Just now",
       fromAgent: true,
     };
+    markRead(id);
     updateConversation(id, (conversation) => ({ ...conversation, messages: [...conversation.messages, message], preview: content, time: "Just now", unread: false }));
     setNotice("Reply sent");
     window.setTimeout(() => setNotice(""), 2600);
@@ -191,8 +201,9 @@ export default function InboxContent() {
           <Badge variant="secondary" className="mb-1 h-6 shrink-0 gap-1.5 rounded-md bg-violet-50 px-2 text-[9px] text-violet-700"><span className="size-1.5 rounded-full bg-violet-500" />{conversations.filter((conversation) => !conversation.resolved).length} open</Badge>
         </section>
         <section aria-label="Inbox conversations" className="grid items-start gap-4 lg:grid-cols-[minmax(280px,350px)_minmax(0,1fr)]">
-          <ConversationList conversations={visibleConversations} selectedId={selectedConversation?.id ?? ""} filter={filter} onFilterChange={setFilter} onSelect={(id) => {
+          <ConversationList conversations={visibleConversations} allConversations={conversations} selectedId={selectedConversation?.id ?? ""} filter={filter} onFilterChange={setFilter} onSelect={(id) => {
             setSelectedId(id);
+            markRead(id);
             updateConversation(id, (conversation) => ({ ...conversation, unread: false }));
           }} />
           {selectedConversation ? <ConversationDetail

@@ -17,4 +17,4 @@ export type InboxConversation = DashboardTicket & {
   messages: InboxMessage[];
 };
 
-export type InboxFilter = "all" | "mine" | "unassigned" | "urgent";
+export type InboxFilter = "all" | "unread" | "mine" | "unassigned" | "urgent";

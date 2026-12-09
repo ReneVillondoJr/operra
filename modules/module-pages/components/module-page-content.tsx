@@ -4,6 +4,7 @@ import { moduleLabels, modulePages } from "../data/module-pages";
 import ModuleHeader from "./module-header";
 import ModuleJourney from "./module-journey";
 import ModuleStatusCard from "./module-status-card";
+import AssistantEntryCard from "@/modules/ai-assistant/components/assistant-entry-card";
 
 const relatedDescriptions: Record<string, string> = {
   inbox: "Handle active customer conversations.",
@@ -48,7 +49,9 @@ export default function ModulePageContent({ moduleSlug, organizationSlug }: {
     <HeaderNavbar pageLabel={definition.title} sectionLabel={definition.area === "admin" ? "Administration" : "Workspace"} showSearch={false} />
     <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-7 lg:px-11 lg:py-9">
       <ModuleHeader title={definition.title} eyebrow={definition.eyebrow} description={definition.description} backHref={backHref} backLabel={definition.area === "admin" ? "Back to platform overview" : "Back to inbox"} />
-      <ModuleStatusCard title={definition.title} />
+      {moduleSlug === "ai-assistant"
+        ? <AssistantEntryCard organizationSlug={organizationSlug} />
+        : <ModuleStatusCard title={definition.title} />}
       <ModuleJourney items={relatedItems} />
     </div>
   </>;

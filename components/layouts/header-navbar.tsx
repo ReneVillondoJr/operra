@@ -5,11 +5,12 @@ import { Bell, Check, Command, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useNotificationState } from "@/modules/notifications/components/notification-state-provider";
 
 export default function HeaderNavbar({ search = "", onSearchChange = () => {}, pageLabel = "Overview", sectionLabel = "Workspace", searchPlaceholder = "Search conversations...", showSearch = true }: { search?: string; onSearchChange?: (value: string) => void; pageLabel?: string; sectionLabel?: string; searchPlaceholder?: string; showSearch?: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
-  const [unread, setUnread] = useState(true);
   const [profileOpen, setProfileOpen] = useState(false);
+  const { unreadCount, storageError, markAllRead } = useNotificationState();
 
   useEffect(() => {
     function focusSearch(event: KeyboardEvent) {
@@ -34,12 +35,13 @@ export default function HeaderNavbar({ search = "", onSearchChange = () => {}, p
           <kbd className="ml-auto hidden items-center gap-0.5 rounded border bg-muted px-1.5 py-0.5 text-[9px] sm:flex"><Command className="size-2.5" />K</kbd>
         </label>}
         <Popover>
-          <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label="Notifications" className="relative text-muted-foreground" />}>
-            <Bell className="size-4" />{unread && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full border border-white bg-rose-400" />}
+          <PopoverTrigger render={<Button variant="ghost" size="icon" aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`} className="relative text-muted-foreground" />}>
+            <Bell className="size-4" />{!!unreadCount && <span className="absolute right-1.5 top-1.5 size-1.5 rounded-full border border-white bg-rose-400" />}
           </PopoverTrigger>
           <PopoverContent align="end" className="w-80">
-            <div className="flex items-center justify-between px-1"><strong className="text-xs">Notifications</strong><Button variant="ghost" size="sm" className="h-7 text-[10px]" onClick={() => setUnread(false)}><Check className="size-3" />Mark all read</Button></div>
-            {unread ? <div className="mt-1 rounded-lg bg-violet-50 p-3"><p className="text-[11px] font-medium">Jamie Lee replied to a conversation</p><p className="mt-1 text-[10px] text-muted-foreground">Billing details · 4 minutes ago</p></div> : <p className="px-1 py-4 text-center text-[11px] text-muted-foreground">You’re all caught up.</p>}
+            <div className="flex items-center justify-between px-1"><strong className="text-xs">Notifications</strong>{!!unreadCount && <Button variant="ghost" size="sm" className="h-7 text-[10px]" onClick={markAllRead}><Check className="size-3" />Mark all read</Button>}</div>
+            {!!unreadCount ? <div className="mt-1 rounded-lg bg-violet-50 p-3"><p className="text-[11px] font-medium">Jamie Lee replied to a conversation</p><p className="mt-1 text-[10px] text-muted-foreground">Billing details · 4 minutes ago</p></div> : <p className="px-1 py-4 text-center text-[11px] text-muted-foreground">You’re all caught up.</p>}
+            {storageError && <p role="status" className="mt-2 px-1 text-[10px] text-destructive">{storageError}</p>}
           </PopoverContent>
         </Popover>
         <Popover open={profileOpen} onOpenChange={setProfileOpen}>
