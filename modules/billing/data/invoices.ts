@@ -1,0 +1,58 @@
+import type { Invoice } from "../schema";
+
+export const invoices: Invoice[] = [
+  {
+    id: "INV-2026-012",
+    description: "Growth plan · December 2026",
+    issuedAt: "2026-12-01",
+    dueAt: "2026-12-15",
+    amount: 890,
+    status: "Open",
+    paymentMethod: "Visa ending in 4242",
+  },
+  {
+    id: "INV-2026-011",
+    description: "Growth plan · November 2026",
+    issuedAt: "2026-11-01",
+    dueAt: "2026-11-15",
+    amount: 890,
+    status: "Paid",
+    paymentMethod: "Visa ending in 4242",
+  },
+  {
+    id: "INV-2026-010",
+    description: "Additional seats · October 2026",
+    issuedAt: "2026-10-12",
+    dueAt: "2026-10-20",
+    amount: 120,
+    status: "Paid",
+    paymentMethod: "Visa ending in 4242",
+  },
+  {
+    id: "INV-2026-009",
+    description: "Growth plan · October 2026",
+    issuedAt: "2026-10-01",
+    dueAt: "2026-10-15",
+    amount: 890,
+    status: "Paid",
+    paymentMethod: "Visa ending in 4242",
+  },
+  {
+    id: "INV-2026-008",
+    description: "Growth plan · September 2026",
+    issuedAt: "2026-09-01",
+    dueAt: "2026-09-15",
+    amount: 890,
+    status: "Past due",
+    paymentMethod: "Visa ending in 4242",
+  },
+  {
+    id: "INV-2026-007",
+    description: "Growth plan · August 2026",
+    issuedAt: "2026-08-01",
+    dueAt: "2026-08-15",
+    amount: 890,
+    status: "Paid",
+    paymentMethod: "Visa ending in 4242",
+  },
+];
