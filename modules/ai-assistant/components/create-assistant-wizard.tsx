@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Bot, Check, CircleCheck, Sparkles } from "lucide
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useAssistants } from "../hooks/use-assistants";
 import type { AssistantConfiguration, AssistantHandoffTrigger, AssistantTone } from "../schema";
 
 const steps = ["Assistant profile", "Knowledge sources", "Answer behavior", "Human handoff", "Review"];
@@ -15,9 +16,7 @@ const handoffOptions: AssistantHandoffTrigger[] = [
   "The request is about billing or refunds",
   "The customer is frustrated",
 ];
-const storageKeyPrefix = "operra-ai-assistants:";
-
-type AssistantForm = Omit<AssistantConfiguration, "id" | "createdAt">;
+type AssistantForm = Omit<AssistantConfiguration, "id" | "createdAt" | "status">;
 
 const initialForm: AssistantForm = {
   name: "",
@@ -37,6 +36,7 @@ const initialForm: AssistantForm = {
 };
 
 export default function CreateAssistantWizard({ organizationSlug }: { organizationSlug: string }) {
+  const { saveAssistant } = useAssistants(organizationSlug);
   const [form, setForm] = useState<AssistantForm>(initialForm);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
@@ -88,17 +88,12 @@ export default function CreateAssistantWizard({ organizationSlug }: { organizati
     const assistant: AssistantConfiguration = {
       ...form,
       id: globalThis.crypto.randomUUID(),
+      status: "Active",
       createdAt: new Date().toISOString(),
     };
 
     try {
-      const key = `${storageKeyPrefix}${organizationSlug}`;
-      const stored = window.localStorage.getItem(key);
-      const assistants: unknown = stored ? JSON.parse(stored) : [];
-      if (!Array.isArray(assistants)) {
-        throw new Error("Saved assistant data is not a list.");
-      }
-      window.localStorage.setItem(key, JSON.stringify([...assistants, assistant]));
+      saveAssistant(assistant);
       setSavedAssistant(assistant);
       setError("");
     } catch (storageError) {

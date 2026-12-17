@@ -1,5 +1,7 @@
 export type AssistantTone = "Friendly" | "Professional" | "Empathetic";
 
+export type AssistantStatus = "Active" | "Draft";
+
 export type AssistantHandoffTrigger =
   | "No trusted answer is available"
   | "The customer asks for a person"
@@ -10,6 +12,7 @@ export type AssistantConfiguration = {
   id: string;
   name: string;
   purpose: string;
+  status: AssistantStatus;
   greeting: string;
   language: string;
   tone: AssistantTone;
