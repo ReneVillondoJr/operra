@@ -17,6 +17,10 @@
 /.next/
 /out/
 
+# Flutter
+/mobile/.dart_tool/
+/mobile/build/
+
 # production
 /build
 
