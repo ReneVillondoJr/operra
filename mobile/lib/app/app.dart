@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../core/theme/app_theme.dart';
+import '../modules/ai_assistant/data/repositories/shared_preferences_assistant_repository.dart';
+import '../modules/ai_assistant/presentation/pages/ai_assistant_page.dart';
 import '../modules/dashboard/data/repositories/mock_dashboard_repository.dart';
 import '../modules/dashboard/presentation/pages/dashboard_page.dart';
 
@@ -12,7 +14,20 @@ class OperraApp extends StatelessWidget {
     return MaterialApp(
       title: 'Operra',
       theme: AppTheme.light,
-      home: DashboardPage(repository: MockDashboardRepository()),
+      home: Builder(
+        builder: (context) => DashboardPage(
+          repository: MockDashboardRepository(),
+          onOpenAiAssistant: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AiAssistantPage(
+                  repository: SharedPreferencesAssistantRepository(),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

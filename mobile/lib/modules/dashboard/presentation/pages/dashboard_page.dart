@@ -11,9 +11,14 @@ import '../widgets/team_overview.dart';
 import '../widgets/weekly_insight_card.dart';
 
 class DashboardPage extends StatefulWidget {
-  const DashboardPage({required this.repository, super.key});
+  const DashboardPage({
+    required this.repository,
+    this.onOpenAiAssistant,
+    super.key,
+  });
 
   final DashboardRepository repository;
+  final VoidCallback? onOpenAiAssistant;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -79,6 +84,13 @@ class _DashboardPageState extends State<DashboardPage> {
               'Operra',
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
+            actions: [
+              IconButton(
+                tooltip: 'AI assistant',
+                onPressed: widget.onOpenAiAssistant,
+                icon: const Icon(Icons.smart_toy_outlined),
+              ),
+            ],
           ),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: _createConversation,
