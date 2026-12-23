@@ -15,12 +15,16 @@ class DashboardPage extends StatefulWidget {
     required this.repository,
     this.onOpenAiAssistant,
     this.onOpenClients,
+    this.onOpenCustomerPortal,
+    this.onOpenFiles,
     super.key,
   });
 
   final DashboardRepository repository;
   final VoidCallback? onOpenAiAssistant;
   final VoidCallback? onOpenClients;
+  final VoidCallback? onOpenCustomerPortal;
+  final VoidCallback? onOpenFiles;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -96,6 +100,16 @@ class _DashboardPageState extends State<DashboardPage> {
                 tooltip: 'AI assistant',
                 onPressed: widget.onOpenAiAssistant,
                 icon: const Icon(Icons.smart_toy_outlined),
+              ),
+              IconButton(
+                tooltip: 'Customer portal',
+                onPressed: widget.onOpenCustomerPortal,
+                icon: const Icon(Icons.support_agent_outlined),
+              ),
+              IconButton(
+                tooltip: 'Files',
+                onPressed: widget.onOpenFiles,
+                icon: const Icon(Icons.folder_outlined),
               ),
             ],
           ),

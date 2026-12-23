@@ -5,6 +5,8 @@ import '../modules/ai_assistant/data/repositories/shared_preferences_assistant_r
 import '../modules/ai_assistant/presentation/pages/ai_assistant_page.dart';
 import '../modules/clients/data/repositories/shared_preferences_customer_repository.dart';
 import '../modules/clients/presentation/pages/clients_page.dart';
+import '../modules/customer_portal/presentation/pages/customer_portal_page.dart';
+import '../modules/files/presentation/pages/files_page.dart';
 import '../modules/dashboard/data/repositories/mock_dashboard_repository.dart';
 import '../modules/dashboard/presentation/pages/dashboard_page.dart';
 
@@ -34,6 +36,20 @@ class OperraApp extends StatelessWidget {
                 builder: (_) => ClientsPage(
                   repository: SharedPreferencesCustomerRepository(),
                 ),
+              ),
+            );
+          },
+          onOpenCustomerPortal: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CustomerPortalPage(),
+              ),
+            );
+          },
+          onOpenFiles: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const FilesPage(),
               ),
             );
           },
