@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../core/theme/app_theme.dart';
 import '../modules/ai_assistant/data/repositories/shared_preferences_assistant_repository.dart';
 import '../modules/ai_assistant/presentation/pages/ai_assistant_page.dart';
+import '../modules/clients/data/repositories/shared_preferences_customer_repository.dart';
+import '../modules/clients/presentation/pages/clients_page.dart';
 import '../modules/dashboard/data/repositories/mock_dashboard_repository.dart';
 import '../modules/dashboard/presentation/pages/dashboard_page.dart';
 
@@ -22,6 +24,15 @@ class OperraApp extends StatelessWidget {
               MaterialPageRoute<void>(
                 builder: (_) => AiAssistantPage(
                   repository: SharedPreferencesAssistantRepository(),
+                ),
+              ),
+            );
+          },
+          onOpenClients: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ClientsPage(
+                  repository: SharedPreferencesCustomerRepository(),
                 ),
               ),
             );

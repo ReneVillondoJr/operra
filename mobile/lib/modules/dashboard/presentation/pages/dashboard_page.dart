@@ -14,11 +14,13 @@ class DashboardPage extends StatefulWidget {
   const DashboardPage({
     required this.repository,
     this.onOpenAiAssistant,
+    this.onOpenClients,
     super.key,
   });
 
   final DashboardRepository repository;
   final VoidCallback? onOpenAiAssistant;
+  final VoidCallback? onOpenClients;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -85,6 +87,11 @@ class _DashboardPageState extends State<DashboardPage> {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             actions: [
+              IconButton(
+                tooltip: 'Customers',
+                onPressed: widget.onOpenClients,
+                icon: const Icon(Icons.people_outline),
+              ),
               IconButton(
                 tooltip: 'AI assistant',
                 onPressed: widget.onOpenAiAssistant,
