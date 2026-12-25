@@ -13,6 +13,7 @@ import '../widgets/weekly_insight_card.dart';
 class DashboardPage extends StatefulWidget {
   const DashboardPage({
     required this.repository,
+    this.onOpenInbox,
     this.onOpenAiAssistant,
     this.onOpenClients,
     this.onOpenCustomerPortal,
@@ -21,6 +22,7 @@ class DashboardPage extends StatefulWidget {
   });
 
   final DashboardRepository repository;
+  final VoidCallback? onOpenInbox;
   final VoidCallback? onOpenAiAssistant;
   final VoidCallback? onOpenClients;
   final VoidCallback? onOpenCustomerPortal;
@@ -91,6 +93,11 @@ class _DashboardPageState extends State<DashboardPage> {
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             actions: [
+              IconButton(
+                tooltip: 'Inbox',
+                onPressed: widget.onOpenInbox,
+                icon: const Icon(Icons.inbox_outlined),
+              ),
               IconButton(
                 tooltip: 'Customers',
                 onPressed: widget.onOpenClients,

@@ -9,6 +9,8 @@ import '../modules/customer_portal/presentation/pages/customer_portal_page.dart'
 import '../modules/files/presentation/pages/files_page.dart';
 import '../modules/dashboard/data/repositories/mock_dashboard_repository.dart';
 import '../modules/dashboard/presentation/pages/dashboard_page.dart';
+import '../modules/inbox/data/repositories/mock_inbox_repository.dart';
+import '../modules/inbox/presentation/pages/inbox_page.dart';
 
 class OperraApp extends StatelessWidget {
   const OperraApp({super.key});
@@ -21,6 +23,15 @@ class OperraApp extends StatelessWidget {
       home: Builder(
         builder: (context) => DashboardPage(
           repository: MockDashboardRepository(),
+          onOpenInbox: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => InboxPage(
+                  repository: MockInboxRepository(),
+                ),
+              ),
+            );
+          },
           onOpenAiAssistant: () {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
