@@ -11,6 +11,7 @@ import '../modules/dashboard/data/repositories/mock_dashboard_repository.dart';
 import '../modules/dashboard/presentation/pages/dashboard_page.dart';
 import '../modules/inbox/data/repositories/mock_inbox_repository.dart';
 import '../modules/inbox/presentation/pages/inbox_page.dart';
+import '../modules/knowledge_base/presentation/pages/knowledge_base_page.dart';
 
 class OperraApp extends StatelessWidget {
   const OperraApp({super.key});
@@ -61,6 +62,13 @@ class OperraApp extends StatelessWidget {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => const FilesPage(),
+              ),
+            );
+          },
+          onOpenKnowledgeBase: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const KnowledgeBasePage(),
               ),
             );
           },

@@ -18,6 +18,7 @@ class DashboardPage extends StatefulWidget {
     this.onOpenClients,
     this.onOpenCustomerPortal,
     this.onOpenFiles,
+    this.onOpenKnowledgeBase,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class DashboardPage extends StatefulWidget {
   final VoidCallback? onOpenClients;
   final VoidCallback? onOpenCustomerPortal;
   final VoidCallback? onOpenFiles;
+  final VoidCallback? onOpenKnowledgeBase;
 
   @override
   State<DashboardPage> createState() => _DashboardPageState();
@@ -117,6 +119,11 @@ class _DashboardPageState extends State<DashboardPage> {
                 tooltip: 'Files',
                 onPressed: widget.onOpenFiles,
                 icon: const Icon(Icons.folder_outlined),
+              ),
+              IconButton(
+                tooltip: 'Knowledge base',
+                onPressed: widget.onOpenKnowledgeBase,
+                icon: const Icon(Icons.menu_book_outlined),
               ),
             ],
           ),
